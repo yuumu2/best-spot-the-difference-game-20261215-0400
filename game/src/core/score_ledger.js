@@ -1,18 +1,40 @@
-import {FIND,WET,PULL,BLOT,WET_LEFT,CASH} from '../config/rates.js'
+import { RATES } from '../config/rates.js';
+
+const wetRate = RATES.FIND * RATES.WET_MULTIPLIER;
+
 export class ScoreLedger {
-  W=0; D=0; P=0; X=0; bonus=0; cash=0
-  find(wet,loupe=false){
-    if(wet&&!loupe){this.W++; return FIND*WET}
-    this.D++
-    return FIND
+  constructor() {
+    this.counts = { wet: 0, dry: 0, pulls: 0, blots: 0 };
+    this.wetLeftBonus = null;
   }
-  pull(){this.P++; return PULL}
-  blot(){this.X++; return BLOT}
-  get subtotal(){return (this.W*WET+this.D)*FIND+this.P*PULL+this.X*BLOT}
-  get score(){return this.subtotal+this.bonus+this.cash}
-  finish(front,clear,cashed){
-    this.bonus=clear?Math.round((100-front)*WET_LEFT):0
-    this.cash=cashed*CASH
-    return this.score
+
+  addFind(kind) {
+    if (kind !== 'wet' && kind !== 'dry') throw new RangeError('Expected wet or dry');
+    this.counts[kind]++;
+  }
+
+  addPull() {
+    this.counts.pulls++;
+  }
+
+  addBlot() {
+    this.counts.blots++;
+  }
+
+  baseScore() {
+    const { wet, dry, pulls, blots } = this.counts;
+    return wet * wetRate + dry * RATES.FIND + pulls * RATES.PULL + blots * RATES.BLOT;
+  }
+
+  finish(front) {
+    this.wetLeftBonus ??= Math.round((100 - front) * RATES.WET_LEFT_PER_PCT);
+    return this.baseScore() + this.wetLeftBonus;
+  }
+
+  toString() {
+    const { wet, dry, pulls, blots } = this.counts;
+    return wet + 'W×' + wetRate + ' + ' + dry + 'D×' + RATES.FIND
+      + ' + ' + pulls + 'P×' + RATES.PULL + ' − ' + blots + 'X×' + Math.abs(RATES.BLOT)
+      + ' = ' + this.baseScore();
   }
 }
