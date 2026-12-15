@@ -1,0 +1,9 @@
+export const PANEL = { width:616, height:560 }
+export const RATES = { find:10, multiplier:3, wet:30, pull:25, blot:-5, wetLeft:2, cash:15 }
+export const INK = { base:2, max:5, bank:2, pull:1, loupe:1, rewet:1 }
+export const FRONT={ blot:4, rewet:15, warning:15, sheenMax:0.15 }
+export const HIT_PAD=18
+export const SEAL={ radius:34, stroke:7 }
+export const LOUPE={ radius:64, offset:24 }
+export const BLOT={ fadeSeconds:8, shudder:4 }
+export const PALETTE={ indigo:'#2b3a67', ochre:'#c8871a', sage:'#7a8b5a', soot:'#26221e', cream:'#f3ead8' }
