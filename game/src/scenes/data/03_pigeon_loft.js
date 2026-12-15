@@ -1,26 +1,41 @@
-import {compose,obj as o,I,O,S} from '../compose.js'
 const objects=[
-  o('house',89,313,S,5.2),o('house',331,345,I,6.5,1),o('house',547,308,O,4.6),
-  o('cowl',372,133,O,2.1),o('window',316,331,S,2.4),
-  o('window',66,296,O,1.7,1),o('window',571,317,I,1.6),
-  o('crate',293,504,S,3.8),o('crate',58,508,I,3.5),
-  o('pigeon',65,442,I,1.6),o('pigeon',260,445,O,1.45,1,true),
-  o('pigeon',324,448,S,1.4),o('cat',546,462,O,2),
-  o('gull',176,145,I,1.2),o('pigeon',131,78,I,1.15),
-  o('moon',310,62,S,1.2),o('gull',510,73,I,1.15),
-  o('cowl',92,205,O,1.1),o('pigeon',442,216,S,1.15),
-  o('pigeon',174,347,O,1.1,1),o('shutter',472,359,I,1.12),
-  o('basket',146,486,S,1),o('pigeon',418,483,I,1.2)
+  {kind:"loft",variant:0,x:161,y:262,scale:4,ink:"ochre",flip:false},
+  {kind:"loft",variant:1,x:465,y:277,scale:4,ink:"indigo",flip:false},
+  {kind:"roof",variant:0,x:318,y:474,scale:4,ink:"indigo",flip:false},
+  {kind:"bird",variant:0,x:212,y:207,scale:1.2,ink:"sage",flip:false},
+  {kind:"bird",variant:1,x:366,y:237,scale:1.3,ink:"indigo",flip:false},
+  {kind:"bird",variant:0,x:248,y:412,scale:1.3,ink:"ochre",flip:false},
+  {kind:"bird",variant:1,x:568,y:441,scale:1.2,ink:"sage",flip:false},
+  {kind:"shutter",variant:1,x:454,y:305,scale:1.4,ink:"sage",flip:false},
+  {kind:"moon",variant:0,x:400,y:70,scale:1.5,ink:"ochre",flip:false},
+  {kind:"feather",variant:0,x:287,y:120,scale:1,ink:"indigo",flip:false},
+  {kind:"feather",variant:1,x:76,y:255,scale:1,ink:"sage",flip:false},
+  {kind:"pot",variant:0,x:311,y:531,scale:1.3,ink:"sage",flip:false},
+  {kind:"flag",variant:1,x:58,y:139,scale:1,ink:"ochre",flip:false},
+  {kind:"feather",variant:1,x:234,y:75,scale:1,ink:"sage",flip:false},
+  {kind:"flag",variant:0,x:536,y:63,scale:1,ink:"ochre",flip:false},
+  {kind:"bird",variant:1,x:120,y:193,scale:1,ink:"indigo",flip:false},
+  {kind:"bell",variant:0,x:488,y:238,scale:1,ink:"ochre",flip:false},
+  {kind:"shutter",variant:0,x:143,y:311,scale:1,ink:"sage",flip:false},
+  {kind:"bird",variant:0,x:507,y:397,scale:1,ink:"sage",flip:false},
+  {kind:"pot",variant:0,x:86,y:491,scale:1,ink:"indigo",flip:false},
+  {kind:"feather",variant:1,x:414,y:509,scale:1,ink:"ochre",flip:false}
+,
+  {kind:"bird",variant:0,x:39,y:60,scale:0.85,ink:"sage",flip:false},
+  {kind:"feather",variant:1,x:330,y:51,scale:0.85,ink:"ochre",flip:false},
+  {kind:"bird",variant:1,x:385,y:162,scale:0.85,ink:"indigo",flip:false},
+  {kind:"leaf",variant:1,x:554,y:315,scale:0.85,ink:"sage",flip:false},
 ]
-export default compose(3,'Rooftop Pigeon Loft','feathers',I,objects,[
-  ['Recolor',14,'the flying pigeon turns ochre',O],
-  ['Omission',15,'the moon disappears'],
-  ['Shift',16,'the gull drops lower',[0,32],58,90],
-  ['Recolor',17,'the chimney cap turns sage',S],
-  ['Recut',18,'the pigeon raises its wing',1],
-  ['Omission',19,'the ochre pigeon leaves the roof'],
-  ['Addition',o('pigeon',317,349,I,1.1),'a pigeon fills the window'],
-  ['Recolor',20,'the right shutter turns sage',S],
-  ['Addition',o('fish',70,495,O,1.15),'a fish appears on the crate'],
-  ['Omission',22,'the pigeon beside the cat is gone']
-])
+const diffs=[
+  {id:"A1",band:"A",xPct:19,cx:118,cy:72,w:48,h:48,type:"addition",line:"another pigeon lands",apply:{addObject:{kind:"bird",variant:0,x:118,y:72,scale:1,ink:"indigo",flip:false}}},
+  {id:"A2",band:"A",xPct:40,cx:245,cy:83,w:70,h:64,type:"shift",line:"feather drifts right",apply:{shiftObject:13,dx:22,dy:16}},
+  {id:"A3",band:"A",xPct:87,cx:536,cy:63,w:48,h:48,type:"omission",line:"rooftop pennant missing",apply:{removeObject:14}},
+  {id:"B1",band:"B",xPct:19,cx:120,cy:193,w:48,h:48,type:"recolor",line:"pigeon indigo → sage",apply:{recolorObject:15,ink:"sage"}},
+  {id:"B2",band:"B",xPct:79,cx:488,cy:238,w:48,h:48,type:"omission",line:"loft bell missing",apply:{removeObject:16}},
+  {id:"C1",band:"C",xPct:23,cx:143,cy:311,w:48,h:48,type:"recut",line:"loft slats turn upright",apply:{recutObject:17,variant:1}},
+  {id:"C2",band:"C",xPct:50,cx:310,cy:368,w:48,h:48,type:"addition",line:"another loose feather",apply:{addObject:{kind:"feather",variant:0,x:310,y:368,scale:1,ink:"indigo",flip:false}}},
+  {id:"C3",band:"C",xPct:82,cx:507,cy:397,w:48,h:48,type:"recolor",line:"bird sage → ochre",apply:{recolorObject:18,ink:"ochre"}},
+  {id:"D1",band:"D",xPct:14,cx:86,cy:491,w:48,h:48,type:"omission",line:"water pot missing",apply:{removeObject:19}},
+  {id:"D2",band:"D",xPct:67,cx:414,cy:509,w:48,h:48,type:"recolor",line:"quill ochre → indigo",apply:{recolorObject:20,ink:"indigo"}}
+]
+export default {id:3,name:"Rooftop Pigeon Loft",setIndex:0,field:"feathers",dominantInk:"ochre",objects,diffs}

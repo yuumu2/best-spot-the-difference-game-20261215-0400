@@ -1,9 +1,14 @@
-import { BANDS } from '../config/sets.js'
+import {BANDS} from '../config/rates.js'
 export const bandAt=y=>BANDS[Math.floor(y/140)]
-export function bandRows(diffs,found) {
-  return BANDS.map(band=>{
-    const group=diffs.filter(d=>d.band===band)
-    const sealed=group.filter(d=>found.has(d.id)).length
-    return {band,sealed,total:group.length,pulled:sealed===group.length}
-  })
+export class Bands {
+  constructor(diffs){
+    this.rows=BANDS.map(band=>({band,ids:diffs.filter(d=>d.band===band).map(d=>d.id)}))
+    this.pulled=new Set()
+  }
+  check(band,found){
+    const row=this.rows.find(r=>r.band===band)
+    if(this.pulled.has(band)||!row.ids.every(id=>found.has(id)))return false
+    this.pulled.add(band)
+    return true
+  }
 }

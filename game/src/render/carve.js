@@ -1,32 +1,53 @@
-import { PALETTE as p } from '../config/rates.js'
-export function tools(ctx,random,ink) {
-  const {cream:c,soot:k}=p, i=p[ink]
-  const jitter=()=>random()*.64-.32
-  const paint=(path,color,width,edge)=>{
-    if(color) {ctx.fillStyle=color;ctx.fill(path)}
-    if(width) {ctx.strokeStyle=edge;ctx.lineWidth=width;ctx.stroke(path)}
-  }
-  const shape=(d,color=i,width=1.65,edge=k)=>paint(new Path2D(d),color,width,edge)
-  const line=(d,color=k,width=1.5)=>shape(d,null,width,color)
-  function oval(x,y,rx,ry,color=i,width=1.65,edge=k) {
-    const path=new Path2D()
-    path.ellipse(x,y,rx,ry,0,0,Math.PI*2)
-    paint(path,color,width,edge)
-  }
-  function block(x,y,w,h,color=i,width=1.65) {
-    const path=new Path2D()
-    path.moveTo(x+jitter(),y)
-    path.lineTo(x+w,y+jitter())
-    path.lineTo(x+w+jitter(),y+h)
-    path.lineTo(x,y+h+jitter())
-    path.closePath()
-    paint(path,color,width,k)
-  }
-  function hatch(x,y,n,length=5,step=3,color=c,slant=2) {
-    for(let a=0;a<n;a++) {
-      const u=x+a*step+jitter(),v=y+jitter()
-      shape('M'+u+' '+v+'l'+slant+' '+(-length+jitter())+' l1 .4Z',color,0)
+import {INKS} from '../config/rates.js'
+export function carve(ctx,random,ink){
+  const {cream:C,soot:K,indigo:I,ochre:O,sage:S}=INKS
+  const A=INKS[ink], B=A===I?O:I
+  const jitter=()=>random()-.5
+  function trace(points,closed){
+    ctx.beginPath()
+    ctx.moveTo(points[0]+jitter(),points[1]+jitter())
+    for(let i=2;i<points.length+(closed?2:0);i+=2){
+      const x=points[i-2],y=points[i-1],u=points[i%points.length],v=points[(i+1)%points.length]
+      const n=Math.ceil(Math.hypot(u-x,v-y)/6)
+      for(let j=1;j<=n;j++)ctx.lineTo(x+(u-x)*j/n+jitter(),y+(v-y)*j/n+jitter())
     }
+    if(closed)ctx.closePath()
   }
-  return {ctx,p,c,k,i,shape,line,oval,block,hatch,jitter}
+  function L(color,width,...p){
+    trace(p,false)
+    ctx.strokeStyle=color
+    ctx.lineWidth=width
+    ctx.stroke()
+  }
+  function P(color,...p){
+    trace(p,true)
+    ctx.fillStyle=color
+    ctx.fill()
+    ctx.lineWidth=1.25
+    ctx.strokeStyle=K
+    ctx.stroke()
+    if(color===C)return
+    ctx.save()
+    ctx.clip()
+    const xs=p.filter((_,i)=>!(i%2)),ys=p.filter((_,i)=>i%2)
+    const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y
+    for(let i=0;i<w*h/125;i++){
+      const u=x+random()*w,v=y+random()*h
+      L(C,.45+random()*.6,u,v,u+random()*5,v-1.5)
+    }
+    ctx.restore()
+  }
+  const R=(c,x,y,w,h)=>P(c,x,y,x+w,y,x+w,y+h,x,y+h)
+  function E(c,x,y,w,h=w){
+    const p=[]
+    for(let i=0;i<24;i++){
+      const t=i*Math.PI/12
+      p.push(x+w*Math.cos(t),y+h*Math.sin(t))
+    }
+    P(c,...p)
+  }
+  function hatch(c,x,y,w,h,n=6){
+    for(let i=0;i<n;i++)L(c,1,x+i*w/n,y,x+i*w/n-3,y+h)
+  }
+  return {A,B,C,K,I,O,S,P,L,E,R,hatch}
 }

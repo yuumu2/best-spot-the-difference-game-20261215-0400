@@ -1,24 +1,8 @@
-import { LOUPE } from '../config/rates.js'
-import { ui } from './layout.js'
-export function loupeRing(ctx,target) {
-  ctx.save()
-  ctx.translate(target.x,target.y)
-  const ring=(offset,width,color)=>{
-    ctx.beginPath()
-    ctx.arc(0,0,LOUPE.radius+offset,0,Math.PI*2)
-    ctx.lineWidth=width
-    ctx.strokeStyle=color
-    ctx.stroke()
-  }
-  ring(0,8,ui.soot)
-  ring(0,5.5,ui.ochre)
-  ring(-1,2,ui.gold)
-  ring(-8,4,ui.soot)
-  ring(-8,2,ui.gold)
-  ctx.lineWidth=2.3
-  ctx.strokeStyle=ui.light
-  ctx.beginPath()
-  ctx.arc(0,0,65,3.6,4.8)
-  ctx.stroke()
-  ctx.restore()
+import {brass,soot,paper,circle} from './layout.js'
+export function loupeRing(c,{x,y}){
+  circle(c,x,y,64,soot,6)
+  circle(c,x,y,64,brass,4)
+  circle(c,x,y,57,paper,4)
+  circle(c,x,y,57,brass,2)
+  for(let i=0;i<4;i++)circle(c,x+64*Math.cos(i*Math.PI/2),y+64*Math.sin(i*Math.PI/2),3,paper)
 }

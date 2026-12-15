@@ -1,39 +1,32 @@
-import { panels,buttons,inRect } from '../render/layout.js'
-export function canvasPoint(canvas,event) {
-  const r=canvas.getBoundingClientRect()
-  return {x:(event.clientX-r.left)*canvas.width/r.width,y:(event.clientY-r.top)*canvas.height/r.height}
-}
-export function routePointer(s,x,y) {
-  const on=name=>inRect(buttons[name],x,y)
-  if(s.phase==='title') {
-    if(on('start')) s.start()
-    return
+import {panels,top,buttons} from '../render/layout.js'
+export function bindPointer(canvas,s,unlock){
+  function start(){
+    unlock()
+    if(s.phase==='title')s.start()
   }
-  if(s.phase==='results') {
-    if(on('bank')&&s.hasNext&&s.remaining) s.allocate(s.bank?s.bank-1:2)
-    if(on('next')) s.next()
-    return
-  }
-  if(on('loupe')) return s.hint()
-  if(on('rewet')) return s.rewet()
-  for(const [index,b] of panels.entries()) {
-    if(inRect(b,x,y)) return s.click(x-b.x,y-b.y,index)
-  }
-}
-export function bindPointer(canvas,s,before,after) {
-  canvas.addEventListener('pointerdown',event=>{
-    if(event.button!==0||!event.isPrimary) return
-    const {x,y}=canvasPoint(canvas,event)
-    const phase=s.phase
-    before()
-    if(phase===s.phase) routePointer(s,x,y)
-    after()
+  window.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&!e.repeat){
+      if(s.phase==='results')s.next()
+      else start()
+    }
   })
-  canvas.addEventListener('pointermove',event=>{
-    const {x,y}=canvasPoint(canvas,event)
-    const results=s.hasNext&&s.remaining?['bank','next']:['next']
-    const choices=s.phase==='title'?['start']:s.phase==='results'?results:['loupe','rewet']
-    const panel=s.phase==='scene'&&panels.some(b=>inRect(b,x,y))
-    canvas.style.cursor=choices.some(k=>inRect(buttons[k],x,y))?'pointer':panel?'crosshair':'default'
+  canvas.addEventListener('click',e=>{
+    const rect=canvas.getBoundingClientRect()
+    const x=(e.clientX-rect.left)*1280/rect.width,y=(e.clientY-rect.top)*720/rect.height
+    if(s.phase==='title')return start()
+    unlock()
+    const inside=([u,v,w,h])=>x>=u&&y>=v&&x<u+w&&y<v+h
+    if(s.phase==='results'){
+      if(inside(buttons.next))s.next()
+      else if(!s.final){
+        if(inside(buttons.less))s.allocate(s.allocation.banked-1)
+        if(inside(buttons.more))s.allocate(s.allocation.banked+1)
+      }
+      return
+    }
+    for(const key of ['loupe','rewet'])if(inside(buttons[key]))return s.use(key)
+    panels.forEach((u,i)=>{
+      if(inside([u,top,616,560]))s.click(x-u,y-top,i)
+    })
   })
 }

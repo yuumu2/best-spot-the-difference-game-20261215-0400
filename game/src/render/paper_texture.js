@@ -1,27 +1,19 @@
-import { rng } from '../util/rng.js'
-import { ui } from './layout.js'
-
-export function paperTexture(ctx,sceneId,w=616,h=560) {
-  ctx.save()
-  ctx.lineWidth=.8
-  for(let n=0;n<4200;n++) {
-    const r=rng(sceneId,'fiber'+n)
-    const x=r()*w,y=r()*h
-    ctx.strokeStyle=r()<.5?ui.soot:ui.cream
-    ctx.globalAlpha=.045+r()*.115
-    ctx.beginPath()
-    ctx.moveTo(x,y)
-    ctx.lineTo(x+r()*4,y+r()*2-1)
-    ctx.stroke()
+import {rng} from '../util/rng.js'
+import {paper,soot,box} from './layout.js'
+export function texture(c){
+  const random=rng('rag',1)
+  c.save()
+  for(let i=0;i<5200;i++){
+    c.globalAlpha=.04+random()*.1
+    box(c,i%3?soot:paper,random()*616,random()*560,1+random()*3,.7)
   }
-  ctx.globalAlpha=1
-  ctx.fillStyle=ui.cream
-  for(let edge=0;edge<4;edge++) {
-    for(let j=0;j<(edge%2?h:w);j+=3) {
-      const depth=1+rng(sceneId,'deckle'+edge+'-'+j)()*3
-      if(edge%2) ctx.fillRect(edge===1?0:w-depth,j,depth,3)
-      else ctx.fillRect(j,edge===0?0:h-depth,3,depth)
-    }
+  c.globalAlpha=1
+  for(let i=0;i<616;i+=2){
+    const n=1+random()*2
+    box(c,paper,i,0,2,n)
+    box(c,paper,i,560-n,2,n)
+    box(c,paper,0,i,n,2)
+    box(c,paper,616-n,i,n,2)
   }
-  ctx.restore()
+  c.restore()
 }

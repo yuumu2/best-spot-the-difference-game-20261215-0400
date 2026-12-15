@@ -1,6 +1,10 @@
-import { HIT_PAD } from '../config/rates.js'
-export function contains(diff,x,y,pad=HIT_PAD) {
-  return Math.abs(x-diff.cx)<=diff.w/2+pad && Math.abs(y-diff.cy)<=diff.h/2+pad
+import {TOLERANCE} from '../config/rates.js'
+export function hitTest(diffs,x,y,found=new Set()){
+  let best=null, distance=Infinity
+  for(const d of diffs){
+    const dx=Math.abs(x-d.cx),dy=Math.abs(y-d.cy)
+    if(found.has(d.id)||dx>d.w/2+TOLERANCE||dy>d.h/2+TOLERANCE)continue
+    if(dx*dx+dy*dy<distance){best=d; distance=dx*dx+dy*dy}
+  }
+  return best
 }
-export const hitTest=(diffs,x,y,found=new Set())=>
-  diffs.find(d=>!found.has(d.id)&&contains(d,x,y))??null

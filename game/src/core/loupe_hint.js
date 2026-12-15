@@ -1,28 +1,22 @@
-import { rng } from '../util/rng.js'
-import { LOUPE } from '../config/rates.js'
-export function targetDiff(diffs,found,front) {
-  let ahead=null, behind=null
-  for(const d of diffs) {
-    if(found.has(d.id)) continue
-    if(d.xPct>front) {
-      if(!ahead||d.xPct<ahead.xPct) ahead=d
-    } else if(!behind||d.xPct>behind.xPct) behind=d
-  }
-  return ahead??behind
+import {rng} from '../util/rng.js'
+export function chooseHint(diffs,found,front){
+  const left=diffs.filter(d=>!found.has(d.id))
+  const ahead=left.filter(d=>d.xPct>front)
+  return (ahead.length?ahead:left).sort((a,b)=>Math.abs(a.xPct-front)-Math.abs(b.xPct-front))[0]
 }
 export class LoupeHint {
-  active=null
-  use(scene,found,front,well) {
-    if(this.active) return null
-    const diff=targetDiff(scene.diffs,found,front)
-    if(!diff||!well.spend()) return null
-    const random=rng(scene.id,'hint'+diff.id)
-    const angle=random()*Math.PI*2, r=LOUPE.offset*random()
-    return this.active={id:diff.id,x:diff.cx+r*Math.cos(angle),y:diff.cy+r*Math.sin(angle)}
+  target=null
+  activate(scene,found,front){
+    if(this.target)return false
+    const d=chooseHint(scene.diffs,found,front)
+    if(!d)return false
+    const angle=rng(scene.id,d.id)()*2*Math.PI
+    this.target={id:d.id,x:d.cx+19*Math.cos(angle),y:d.cy+19*Math.sin(angle)}
+    return true
   }
-  seal(id) {
-    if(this.active?.id!==id) return false
-    this.active=null
+  seal(id){
+    if(this.target?.id!==id)return false
+    this.target=null
     return true
   }
 }

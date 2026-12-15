@@ -1,31 +1,22 @@
-import { bandAt } from '../core/bands.js'
-export const I='indigo', O='ochre', S='sage'
-export const obj=(kind,x,y,ink,scale=1,variant=0,flip=false)=>({kind,x,y,ink,scale,variant,flip})
-export function compose(id,name,field,dominantInk,objects,changes) {
-  const serial={A:0,B:0,C:0,D:0}
-  const diffs=changes.map(([type,target,line,value,w=60,h=w],index)=>{
-    const o=typeof target==='number'?objects[target]:target
-    let cx=o.x,cy=o.y,apply
-    switch(type) {
-      case 'Omission': apply={removeObject:target}; break
-      case 'Addition': apply={addObject:o}; break
-      case 'Recolor': apply={recolorObject:target,ink:value}; break
-      case 'Recut': apply={recutObject:target,variant:value}; break
-      case 'Flip': apply={flipObject:target}; break
-      case 'Shift': {
-        const [dx,dy]=value
-        cx+=dx/2
-        cy+=dy/2
-        apply={shiftObject:target,dx,dy}
-        break
-      }
-      case 'Count': apply={countField:{field,cellIndex:value,delta:-1}}; break
-      default: throw Error('Unknown change '+index)
+export function compose(scene,variant='master'){
+  const objects=scene.objects.map((o,index)=>({...o,index}))
+  const counts=new Map()
+  for(const {id,apply:a} of scene.diffs){
+    if(a.countField)counts.set(id,variant==='proof'?a.countField.delta:0)
+    if(variant!=='proof')continue
+    if('removeObject' in a)objects[a.removeObject]=null
+    if(a.addObject)objects.push({...a.addObject,index:objects.length})
+    if('recolorObject' in a)objects[a.recolorObject].ink=a.ink
+    if('recutObject' in a)objects[a.recutObject].variant=a.variant
+    if('shiftObject' in a){
+      const o=objects[a.shiftObject]
+      o.x+=a.dx
+      o.y+=a.dy
     }
-    const band=bandAt(cy)
-    const diff={id:band+(++serial[band]),band,xPct:Math.round(cx/616*100),cx,cy,w,h,type,line,apply}
-    if(type==='Count') diff.drawnW=target.drawnW
-    return diff
-  })
-  return {id,name,setIndex:Math.floor((id-1)/3),field,dominantInk,objects,diffs}
+    if('flipObject' in a){
+      const o=objects[a.flipObject]
+      o.flip=!o.flip
+    }
+  }
+  return {objects:objects.filter(Boolean),counts}
 }

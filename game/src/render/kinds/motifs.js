@@ -1,61 +1,41 @@
 export const motifs={
-  gear({ctx,block,oval,hatch,c,k},v) {
-    const n=v?12:8
-    oval(0,0,16,16)
-    ctx.save()
-    for(let j=0;j<n;j++) {
-      block(-3,-21,6,7)
-      ctx.rotate(2*Math.PI/n)
-    }
-    ctx.restore()
-    oval(0,0,10,10,c)
-    oval(0,0,5,5,k)
-    hatch(-9,12,5,3)
+  moon({A,B,C,K,I,O,S,P,L,E,R,hatch},v){
+    E(A,0,0,22)
+    if(v)E(C,7,-4,15)
+    else for(let y=6;y<=18;y+=4)L(C,1,-10,y,9,y-2)
   },
-  clock({block,oval,line,hatch,c,k,i},v) {
-    if(v) block(-19,-19,38,38)
-    else oval(0,0,21,21)
-    oval(0,0,16,16,c,1.2)
-    for(let a=0;a<12;a++) oval(13*Math.cos(a*Math.PI/6),13*Math.sin(a*Math.PI/6),.85,.85,i,0)
-    line('M-8 -6L0 0L4 -11',k,2.3)
-    oval(0,0,2,2)
-    hatch(-7,10,4,3,3,i)
+  flag({A,B,C,K,I,O,S,P,L,E,R,hatch},v){
+    L(K,3,-12,-22,-12,22)
+    if(v)P(A,-11,-20,22,-6,-11,8)
+    else P(A,-11,-20,22,-15,12,-3,22,8,-11,5)
+    L(C,2,-7,-14,11,-11)
   },
-  lace({ctx,oval,line,c,k,i},v) {
-    const n=v?8:6
-    ctx.save()
-    for(let j=0;j<n;j++) {
-      oval(0,-12,v?5:6,9,i,1.2)
-      oval(0,-13,2,5,c,.7)
-      ctx.rotate(2*Math.PI/n)
-    }
-    ctx.restore()
-    oval(0,0,6,6,c)
-    oval(0,0,3,3,i,0)
+  kite({A,B,C,K,I,O,S,P,L,E,R,hatch},v){
+    P(A,-20,-8,-6,-23,12,-9,0,6)
+    L(C,1,-18,-8,10,-9)
+    L(C,1,-6,-20,0,5)
+    L(K,3,0,5,14,10,19,17,13,22,6,18)
+    if(v)P(B,7,7,18,4,14,15)
   },
-  key({oval,shape,line,c,k},v) {
-    shape(v?'M-10 -3H20V8H15V3H-10Z':'M-10 -3H20V10H15V4H11V9H6V3H-10Z')
-    oval(-11,0,10,11)
-    oval(-11,0,5,5,c)
-    line('M0 -1H16',c,1.2)
+  rope({A,B,C,K,I,O,S,P,L,E,R,hatch},v){
+    L(C,8,-53,-50,0,3,53,50)
+    L(A,v?7:5,-53,-50,0,3,53,50)
+    for(let i=-48;i<50;i+=6)L(C,1,i-2,i+4,i+1,i)
   },
-  roller({block,line,hatch,c,k},v) {
-    line(v?'M-16 -5V8H4L10 20':'M17 -6V8H-4L-11 20',k,3)
-    block(-18,-16,35,18)
-    block(-19,-15,4,16,c,1)
-    hatch(-12,-1,9,11)
+  lantern({A,B,C,K,I,O,S,P,L,E,R,hatch},v){
+    if(v)E(A,0,0,17,19)
+    else R(A,-14,-17,28,34)
+    for(let y of [-21,16])R(K,-9,y,18,5)
+    for(let y=-12;y<=12;y+=6)L(C,1,-12,y,12,y)
+    L(C,2,-7,-13,-9,3)
   },
-  tram({shape,block,line,oval,hatch,c,k,i},v) {
-    for(const x of [-12,12]) oval(x,14,4,4,k,.5)
-    shape(v?'M-20 14V-11L-15 -16H15L20 -11V14Z':'M-20 14V-10Q0 -22 20 -10V14Z')
-    block(-19,-11,38,2,k,.7)
-    for(let x=-17;x<16;x+=9) {
-      block(x,-8,7,10,c,.9)
-      line('M'+(x+1)+' 0l4 -6',i,.8)
-    }
-    line('M-19 5H19M-19 11H19',c,1)
-    hatch(-10,10,7,3)
-    oval(-15,8,1.9,1.9,c,.6)
-    oval(15,8,1.9,1.9,c,.6)
+  emblem({A,B,C,K,I,O,S,P,L,E,R,hatch},v){
+    P(A,-20,17,-9,-15,12,-19,21,-7,3,-10,-6,6,17,4,8,17)
+    if(v)E(B,9,-3,7)
+  },
+  letter({A,B,C,K,I,O,S,P,L,E,R,hatch},v){
+    R(C,-18,-22,36,44)
+    L(A,6,-9,17,-9,-16,6,-16,12,-10,12,-4,6,1,-9,1)
+    if(!v)L(A,6,0,2,13,18)
   }
 }

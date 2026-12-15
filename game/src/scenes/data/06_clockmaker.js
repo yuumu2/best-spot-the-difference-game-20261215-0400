@@ -1,27 +1,43 @@
-import {compose,obj as o,I,O,S} from '../compose.js'
 const objects=[
-  o('clock',157,224,I,4.7),o('clock',459,235,O,5,1),
-  o('desk',314,442,S,6.9),o('lamp',302,298,I,2.4),
-  o('gear',37,247,O,1.5),o('gear',574,260,S,2),
-  o('gear',210,361,I,1.6,1),o('book',406,382,O,1.9),
-  o('cup',543,421,S,1.5),o('gear',338,491,I,1.7),
-  o('gear',47,456,O,2,1),o('clock',309,145,S,1.9),
-  o('gear',125,76,O),o('lamp',494,84,I),
-  o('clock',134,223,O),o('gear',472,204,S),
-  o('cup',80,354,I),o('gear',297,376,O),o('clock',526,334,S),
-  o('key',170,481,O),o('book',449,474,I),o('gear',581,510,I,1.3)
+  {kind:"wheel",variant:1,x:172,y:169,scale:2,ink:"indigo",flip:false},
+  {kind:"wheel",variant:1,x:431,y:160,scale:2,ink:"sage",flip:false},
+  {kind:"clock",variant:0,x:307,y:267,scale:2.6,ink:"ochre",flip:false},
+  {kind:"box",variant:1,x:76,y:270,scale:1.5,ink:"indigo",flip:false},
+  {kind:"box",variant:0,x:549,y:273,scale:1.4,ink:"sage",flip:false},
+  {kind:"wheel",variant:1,x:208,y:409,scale:1.6,ink:"soot",flip:false},
+  {kind:"wheel",variant:0,x:407,y:427,scale:1.5,ink:"sage",flip:false},
+  {kind:"bell",variant:0,x:318,y:119,scale:1,ink:"ochre",flip:false},
+  {kind:"key",variant:1,x:167,y:286,scale:1,ink:"indigo",flip:false},
+  {kind:"key",variant:0,x:462,y:282,scale:1,ink:"sage",flip:false},
+  {kind:"gear",variant:1,x:183,y:512,scale:1.3,ink:"ochre",flip:false},
+  {kind:"gear",variant:0,x:542,y:512,scale:1.4,ink:"indigo",flip:false},
+  {kind:"clock",variant:0,x:238,y:61,scale:1,ink:"sage",flip:false},
+  {kind:"bell",variant:0,x:82,y:184,scale:1,ink:"ochre",flip:false},
+  {kind:"key",variant:1,x:310,y:208,scale:1,ink:"indigo",flip:false},
+  {kind:"hand",variant:0,x:533,y:188,scale:1,ink:"soot",flip:false},
+  {kind:"gear",variant:0,x:113,y:352,scale:1,ink:"ochre",flip:false},
+  {kind:"box",variant:0,x:313,y:379,scale:1,ink:"sage",flip:false},
+  {kind:"hand",variant:1,x:69,y:492,scale:1,ink:"soot",flip:false},
+  {kind:"clock",variant:1,x:283,y:480,scale:1,ink:"indigo",flip:false},
+  {kind:"gear",variant:1,x:446,y:507,scale:1,ink:"sage",flip:false}
+,
+  {kind:"gear",variant:1,x:148,y:69,scale:0.85,ink:"sage",flip:false},
+  {kind:"key",variant:0,x:351,y:58,scale:0.85,ink:"indigo",flip:false},
+  {kind:"hand",variant:1,x:394,y:348,scale:0.85,ink:"soot",flip:false},
+  {kind:"gear",variant:0,x:367,y:498,scale:0.85,ink:"ochre",flip:false},
 ]
-export default compose(6,"Clockmaker's Bench",'teeth',O,objects,[
-  ['Recut',12,'the top gear gains four teeth',1],
-  ['Count',{x:307,y:60,drawnW:22},'one tooth is missing from the rack',0,72,36],
-  ['Omission',13,'the hanging shade is gone'],
-  ['Flip',14,'the small clock hands are mirrored'],
-  ['Addition',o('key',304,213,O),'a winding key hangs between clocks'],
-  ['Recolor',15,'the right gear turns indigo',I],
-  ['Shift',16,'the cup slides right',[40,0],94,54],
-  ['Omission',17,'the loose cog is missing'],
-  ['Recut',18,'the small clock gets a square case',1],
-  ['Recolor',19,'the winding key turns sage',S],
-  ['Addition',o('gear',285,486,O),'a loose cog appears below the bench'],
-  ['Shift',20,'the ledger slides left',[-38,0],92,54]
-])
+const diffs=[
+  {id:"A1",band:"A",xPct:11,cx:70,cy:81,w:48,h:48,type:"addition",line:"spare winding key",apply:{addObject:{kind:"key",variant:0,x:70,y:81,scale:1,ink:"indigo",flip:false}}},
+  {id:"A2",band:"A",xPct:39,cx:238,cy:61,w:48,h:48,type:"recut",line:"round dial squared off",apply:{recutObject:12,variant:1}},
+  {id:"A3",band:"A",xPct:80,cx:491,cy:82,w:22,h:24,type:"count",line:"one fewer gear tooth",apply:{countField:{field:"tooth",cellIndex:3,delta:-1},drawnW:22},drawnW:22},
+  {id:"B1",band:"B",xPct:13,cx:82,cy:184,w:48,h:48,type:"recolor",line:"chime ochre → sage",apply:{recolorObject:13,ink:"sage"}},
+  {id:"B2",band:"B",xPct:50,cx:310,cy:208,w:48,h:48,type:"omission",line:"clock key missing",apply:{removeObject:14}},
+  {id:"B3",band:"B",xPct:87,cx:533,cy:188,w:48,h:48,type:"flip",line:"clock hand reversed",apply:{flipObject:15}},
+  {id:"C1",band:"C",xPct:20,cx:125,cy:352,w:72,h:48,type:"shift",line:"cog nudged right",apply:{shiftObject:16,dx:24,dy:0}},
+  {id:"C2",band:"C",xPct:51,cx:313,cy:379,w:48,h:48,type:"recut",line:"parts box gains a lid",apply:{recutObject:17,variant:1}},
+  {id:"C3",band:"C",xPct:80,cx:491,cy:342,w:48,h:48,type:"addition",line:"extra brass bell",apply:{addObject:{kind:"bell",variant:1,x:491,y:342,scale:1,ink:"ochre",flip:false}}},
+  {id:"D1",band:"D",xPct:11,cx:69,cy:492,w:48,h:48,type:"omission",line:"minute hand missing",apply:{removeObject:18}},
+  {id:"D2",band:"D",xPct:46,cx:283,cy:493,w:48,h:74,type:"shift",line:"clock lowered",apply:{shiftObject:19,dx:0,dy:26}},
+  {id:"D3",band:"D",xPct:72,cx:446,cy:507,w:48,h:48,type:"recolor",line:"gear sage → indigo",apply:{recolorObject:20,ink:"indigo"}}
+]
+export default {id:6,name:"Clockmaker’s Bench",setIndex:1,field:"gears",dominantInk:"ochre",objects,diffs}

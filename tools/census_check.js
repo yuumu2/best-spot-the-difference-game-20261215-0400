@@ -1,85 +1,63 @@
+import assert from 'node:assert/strict'
 import scenes from '../game/src/scenes/registry.js'
 
-// Keep the locked expectations independent of the game's configuration.
-const types = ['Omission','Addition','Recolor','Recut','Shift','Count','Flip']
-const sets = [
-  { count:10, types:[3,2,3,1,1,0,0], bands:[3,2,3,2], min:28 },
-  { count:12, types:[2,2,2,2,2,1,1], bands:[3,3,3,3], min:20 },
-  { count:15, types:[1,2,2,3,3,2,2], bands:[4,4,4,3], min:14 }
-]
-const harbor = {
-  A1:12, A2:38, A3:61, A4:84, B1:22, B2:47, B3:70, B4:91,
-  C1:9, C2:33, C3:56, C4:78, D1:27, D2:52, D3:88
-}
-let checks=0, failures=0
-function check(ok, description) {
-  checks++
-  if (!ok) failures++
-  console.log(ok?'PASS':'FAIL', description)
-}
-function equal(actual, expected, description) {
-  check(actual===expected, description+' = '+actual+' (expected '+expected+')')
-}
-function checkTypes(diffs, counts, label) {
-  types.forEach((type,i)=>equal(diffs.filter(d=>d.type===type).length,counts[i],label+' '+type))
-}
+const types=['omission','addition','recolor','recut','shift','count','flip']
+const rows=[[3,2,3,1,1,0,0],[2,2,2,2,2,1,1],[1,2,2,3,3,2,2]]
+const splits=[[3,2,3,2],[3,3,3,3],[4,4,4,3]]
+const harbor=[12,38,61,84,22,47,70,91,9,33,56,78,27,52,88]
+const totals=types.map(()=>0)
+let total=0,bands=0
 
-function geometry(d, others, min, label) {
-  const {cx,cy,w,h}=d
-  equal(d.band,cy<140?'A':cy<280?'B':cy<420?'C':'D',label+' band at y='+cy)
-  const pct=Math.round(cx/616*100)
-  check(Math.abs(d.xPct-pct)<=1,label+' xPct '+d.xPct+' within 1 of '+pct)
-  check(w>=min&&h>=min,label+' size '+w+'×'+h+' minimum '+min)
-  if (d.type==='Count') {
-    check(Number.isFinite(d.drawnW)&&d.drawnW>=min,
-      label+' Count drawnW '+d.drawnW+' ≥ '+min)
-    check(d.drawnW<=w,label+' counted motif fits declared width '+w)
-  }
-  const bounds=[cx-w/2,cy-h/2,cx+w/2,cy+h/2]
-  check(bounds[0]>=24&&bounds[1]>=24&&bounds[2]<=592&&bounds[3]<=536,
-    label+' bounds ['+bounds+'] inside [24,24,592,536]')
-  for (const other of others) {
-    const dx=Math.abs(cx-other.cx),dy=Math.abs(cy-other.cy)
-    const pair=label+' / '+other.id
-    const distance=Math.hypot(dx,dy)
-    check(distance>=48,pair+' centre distance '+distance.toFixed(2)+' ≥ 48')
-    const gap=Math.hypot(Math.max(0,dx-(w+other.w)/2),Math.max(0,dy-(h+other.h)/2))
-    check(gap>=48,pair+' edge gap '+gap.toFixed(2)+' ≥ 48')
-  }
-}
-
-equal(scenes.length,9,'Scene count')
-for (const [i,scene] of scenes.entries()) {
-  const index=Math.floor(i/3)
-  const spec=sets[index]
-  const label='Scene '+(i+1)+' '+scene.name
-  equal(scene.id,i+1,label+' id')
-  equal(scene.setIndex,index,label+' set index')
-  if (!spec) continue
-  const {diffs}=scene
-  equal(diffs.length,spec.count,label+' differences')
-  equal(new Set(diffs.map(d=>d.id)).size,diffs.length,label+' unique ids')
-  checkTypes(diffs,spec.types,label)
-  spec.bands.forEach((count,j)=>{
-    const band='ABCD'[j]
-    equal(diffs.filter(d=>d.band===band).length,count,label+' band '+band)
-  })
-  diffs.forEach((d,j)=>geometry(d,diffs.slice(j+1),spec.min,label+' '+d.id))
-  if (i===6) {
-    for (const [id,pct] of Object.entries(harbor)) {
-      const matches=diffs.filter(d=>d.id===id)
-      equal(matches.length,1,'Harbor occurrences of '+id)
-      equal(matches[0]?.band,id[0],'Harbor '+id+' band')
-      equal(matches[0]?.xPct,pct,'Harbor '+id+' exact xPct')
+function check(scene,index){
+  const set=Math.floor(index/3),min=[28,20,14][set]
+  const {id,objects,diffs}=scene
+  const label='Scene '+id
+  assert.equal(id,index+1,label)
+  assert.equal(scene.setIndex,set,label)
+  assert.equal(diffs.length,[10,12,15][set],label+' differences')
+  assert.ok(objects.length>=20&&objects.length<=30,label+' object count')
+  assert.ok(new Set(objects.map(o=>o.kind)).size>=6,label+' kind diversity')
+  assert.equal(new Set(diffs.map(d=>d.id)).size,diffs.length,label+' duplicate ID')
+  const counts=types.map(type=>diffs.filter(d=>d.type===type).length)
+  assert.deepEqual(counts,rows[set],label+' type census')
+  counts.forEach((n,i)=>totals[i]+=n)
+  const split=Array.from('ABCD',b=>diffs.filter(d=>d.band===b).length)
+  assert.deepEqual(split,splits[set],label+' band census')
+  bands+=split.filter(Boolean).length
+  total+=diffs.length
+  for(const [i,d] of diffs.entries()){
+    const {cx,cy,w,h,band,xPct}=d,where=label+' '+d.id
+    assert.equal(band,'ABCD'[Math.floor(cy/140)],where+' band')
+    assert.ok(Math.abs(xPct-Math.round(cx/616*100))<=1,where+' xPct')
+    assert.ok(Math.min(cx-w/2,616-cx-w/2,cy-h/2,560-cy-h/2)>=24,where+' edge')
+    assert.ok(Math.min(w,h)>=min,where+' size')
+    if(d.type==='count'){
+      assert.ok(d.drawnW>=min,where+' drawn width')
+      assert.equal(d.apply.drawnW,d.drawnW,where+' count declaration')
+    }
+    for(const other of diffs.slice(0,i)){
+      const dx=Math.abs(cx-other.cx),dy=Math.abs(cy-other.cy)
+      assert.ok(Math.hypot(dx,dy)>=48,where+' centre distance to '+other.id)
+      const gap=Math.hypot(Math.max(0,dx-(w+other.w)/2),Math.max(0,dy-(h+other.h)/2))
+      assert.ok(gap>=48,where+' edge distance to '+other.id)
     }
   }
+  if(id===7)harbor.forEach((x,i)=>{
+    const b='ABCD'[Math.floor(i/4)],key=b+(i%4+1)
+    const d=diffs.find(item=>item.id===key)
+    assert.ok(d,label+' missing '+key)
+    assert.deepEqual([d.band,d.xPct],[b,x],label+' '+key)
+  })
 }
-sets.forEach((spec,i)=>{
-  const group=scenes.slice(3*i,3*i+3).flatMap(s=>s.diffs)
-  checkTypes(group,spec.types.map(n=>n*3),'Set '+(i+1))
-})
-const all=scenes.flatMap(s=>s.diffs)
-equal(all.length,111,'Total differences')
-checkTypes(all,[18,18,21,18,18,9,9],'Grand total')
-console.log(failures?'FAIL':'PASS',checks+' assertions, '+failures+' failures')
-if (failures) process.exitCode=1
+
+try{
+  assert.equal(scenes.length,9)
+  scenes.forEach(check)
+  assert.equal(total,111)
+  assert.equal(bands,36)
+  assert.deepEqual(totals,[18,18,21,18,18,9,9])
+  console.log('PASS — 9 scenes · 111 differences · 36 bands · 3 sets')
+}catch(error){
+  console.error('FAIL',error.message)
+  process.exitCode=1
+}

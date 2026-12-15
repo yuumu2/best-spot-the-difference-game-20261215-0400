@@ -1,104 +1,95 @@
+import {SETS} from '../config/sets.js'
 import scenes from '../scenes/registry.js'
-import { ScoreLedger } from './score_ledger.js'
-import { InkWell } from './ink_well.js'
-import { LoupeHint } from './loupe_hint.js'
-import { bandRows } from './bands.js'
-import { hitTest } from './hit_test.js'
-import { frontPct,isWet,secondsLeft,fixed } from './dry_front.js'
-import { SETS } from '../config/sets.js'
-import { INK } from '../config/rates.js'
+import {dryFront,isWet,remaining} from './dry_front.js'
+import {Bands} from './bands.js'
+import {LoupeHint} from './loupe_hint.js'
+import {InkWell} from './ink_well.js'
+import {ScoreLedger} from './score_ledger.js'
+import {hitTest} from './hit_test.js'
 
 export class Session {
-  constructor(sound=()=>{}) {
+  constructor(sound=()=>{}){
     this.sound=sound
+    this.start()
     this.phase='title'
-    this.scene=scenes[0]
   }
-  start(index=0,run=0,edition=0,bank=0) {
+  start(index=0,run=0,edition=0,bank=0){
     this.index=index
     this.scene=scenes[index]
-    this.set=SETS[this.scene.setIndex]
-    this.phase='scene'
-    this.ledger=new ScoreLedger(run,edition)
-    this.well=new InkWell(bank)
-    this.loupe=new LoupeHint()
-    this.found=new Set()
-    this.seals=[]
+    this.speed=SETS[this.scene.setIndex].speed
+    this.runBase=run
+    this.editionBase=edition
+    this.ink=new InkWell(bank)
+    this.ledger=new ScoreLedger()
+    this.bands=new Bands(this.scene.diffs)
+    this.hint=new LoupeHint()
+    this.found=new Map()
     this.blots=[]
-    this.rewetMarks=[]
-    this.pulls=[]
-    this.elapsed=0
-    this.bank=0
-    this.remaining=0
-    this.shot=null
+    this.pull=null
+    this.elapsed=this.rewetMarks=0
+    this.lastRewet=-Infinity
+    this.phase='scene'
   }
-  get front() {
-    return frontPct(this.elapsed,this.set.speed,this.ledger.X,this.rewetMarks.length)
+  get final(){return this.index===scenes.length-1}
+  get front(){return dryFront(this.elapsed,this.speed,this.ledger.X,this.rewetMarks)}
+  get seconds(){return remaining(this.front,this.speed)}
+  get left(){return this.scene.diffs.length-this.found.size}
+  get run(){return this.runBase+this.ledger.score}
+  get edition(){return this.editionBase+this.found.size}
+  advance(dt){
+    if(this.phase!=='scene')return
+    this.elapsed+=Math.min(dt,Math.max(0,(100-this.front)/this.speed))
+    if(this.front>=100-1e-9)this.finish()
   }
-  get seconds() { return secondsLeft(this.front,this.set.speed) }
-  get run() { return this.ledger.run }
-  get edition() { return this.ledger.edition }
-  get left() { return this.scene.diffs.length-this.found.size }
-  get rows() { return bandRows(this.scene.diffs,this.found) }
-  get ink() { return this.phase==='results'?this.bank:this.well.drops }
-  get last() { return this.seals.at(-1) }
-  get hasNext() { return Boolean(scenes[this.index+1]) }
-  advance(time) {
-    if(this.phase!=='scene') return
-    this.elapsed=Math.max(this.elapsed,time)
-    if(fixed(this.front)) this.finish()
+  use(action){
+    if(this.phase!=='scene'||!this.ink.drops)return
+    if(action==='loupe'){
+      if(!this.hint.activate(this.scene,this.found,this.front))return
+      this.sound('tick')
+    }else if(action==='rewet'){
+      this.rewetMarks++
+      this.lastRewet=this.elapsed
+      this.sound('roll')
+    }else return
+    this.ink.spend()
   }
-  click(x,y,panel=1) {
-    if(this.phase!=='scene') return
+  click(x,y,panel=1){
+    if(this.phase!=='scene')return
     const d=hitTest(this.scene.diffs,x,y,this.found)
-    if(d) return this.seal(d,panel)
-    if(hitTest(this.scene.diffs,x,y)) return
-    this.blots.push({x,y,panel,time:this.elapsed})
-    this.ledger.blot()
-    this.sound('hiss')
-    if(fixed(this.front)) this.finish()
-  }
-  seal(diff,panel=1) {
-    if(this.phase!=='scene'||this.found.has(diff.id)) return
-    const hinted=this.loupe.seal(diff.id)
-    const wet=!hinted&&isWet(diff,this.front)
-    const points=this.ledger.find(wet,hinted)
-    this.found.add(diff.id)
-    this.seals.push({diff,panel,hinted,wet,points,n:this.found.size,time:this.elapsed})
+    const time=this.elapsed
+    if(!d){
+      this.blots.push({x,y,time,panel})
+      this.ledger.blot()
+      this.sound('hiss')
+      if(this.front>=100)this.finish()
+      return
+    }
+    const loupe=this.hint.seal(d.id),wet=!loupe&&isWet(d,this.front)
+    const points=this.ledger.find(wet,loupe)
+    this.found.set(d.id,{d,time,wet,loupe,points,panel,n:this.found.size+1})
     this.sound(wet?'thup':'tick')
-    if(this.rows.find(row=>row.band===diff.band).pulled) {
+    if(this.bands.check(d.band,this.found)){
       this.ledger.pull()
-      const addedInk=this.well.pull()
-      this.pulls.push({band:diff.band,time:this.elapsed,addedInk})
+      this.pull={band:d.band,time,added:this.ink.pull()}
       this.sound('chime')
     }
-    if(!this.left) this.finish()
+    if(!this.left)this.finish()
   }
-  hint() {
-    if(this.phase==='scene') return this.loupe.use(this.scene,this.found,this.front,this.well)
-  }
-  rewet() {
-    if(this.phase!=='scene'||!this.well.spend(INK.rewet)) return
-    this.rewetMarks.push({time:this.elapsed,from:this.front})
-    this.sound('roll')
-  }
-  finish() {
+  finish(){
     this.phase='results'
-    this.loupe.active=null
-    this.remaining=this.well.drops
-    this.allocate(this.hasNext?INK.bank:0)
+    this.hint.target=null
+    this.leftover=this.ink.drops
+    this.allocate(this.final?0:2)
   }
-  allocate(bank) {
-    if(this.phase!=='results') return
-    // Reprice the same uncommitted drops when the player changes the split.
-    this.well.drops=this.remaining
-    const split=this.well.settle(this.hasNext?bank:0)
-    this.bank=split.bank
-    this.ledger.finish(this.front,this.left===0,split.cash)
+  allocate(keep){
+    if(this.phase!=='results')return
+    this.ink.drops=this.leftover
+    this.allocation=this.ink.settle(this.final?0:keep)
+    this.ledger.finish(this.front,!this.left,this.allocation.cashed)
   }
-  next() {
-    if(this.phase!=='results') return
-    if(!this.hasNext) this.phase='title'
-    else this.start(this.index+1,this.run,this.edition,this.bank)
+  next(){
+    if(this.phase!=='results')return
+    if(this.final)this.start()
+    else this.start(this.index+1,this.run,this.edition,this.allocation.banked)
   }
 }

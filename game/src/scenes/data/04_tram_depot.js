@@ -1,26 +1,44 @@
-import {compose,obj as o,I,O,S} from '../compose.js'
 const objects=[
-  o('house',58,289,I,4.3),o('house',532,269,S,5,1),o('house',305,262,O,3.5),
-  o('tram',172,360,I,5.4),o('tram',466,372,O,4.8,1),
-  o('mast',184,154,S,4),o('mast',422,150,I,4.1),
-  o('child',90,450,S,2),o('child',371,445,O,2.4,1),
-  o('lamp',224,211,O,1.2),o('lamp',390,207,S,1.2,1),
-  o('cat',580,465,I,1.45),o('moon',83,67,O),o('flag',279,99,S),
-  o('lamp',121,216,O),o('window',317,227,S),o('cowl',513,178,I),
-  o('window',184,348,O),o('flag',504,346,I),o('cat',241,477,S),
-  o('lamp',470,492,O),o('book',305,508,I)
+  {kind:"mast",variant:0,x:52,y:185,scale:3,ink:"soot",flip:false},
+  {kind:"mast",variant:1,x:566,y:181,scale:3,ink:"soot",flip:false},
+  {kind:"tram",variant:0,x:166,y:364,scale:4,ink:"indigo",flip:false},
+  {kind:"tram",variant:1,x:446,y:364,scale:4,ink:"sage",flip:false},
+  {kind:"wheel",variant:0,x:114,y:444,scale:1.3,ink:"soot",flip:false},
+  {kind:"wheel",variant:1,x:218,y:444,scale:1.3,ink:"soot",flip:false},
+  {kind:"wheel",variant:0,x:393,y:444,scale:1.3,ink:"soot",flip:false},
+  {kind:"wheel",variant:1,x:498,y:444,scale:1.3,ink:"soot",flip:false},
+  {kind:"lamp",variant:0,x:312,y:168,scale:1.5,ink:"ochre",flip:false},
+  {kind:"wire",variant:0,x:180,y:144,scale:2,ink:"soot",flip:false},
+  {kind:"wire",variant:1,x:422,y:143,scale:2,ink:"soot",flip:false},
+  {kind:"box",variant:0,x:298,y:516,scale:1,ink:"sage",flip:false},
+  {kind:"moon",variant:0,x:410,y:59,scale:1,ink:"ochre",flip:false},
+  {kind:"gull",variant:1,x:270,y:62,scale:1,ink:"sage",flip:false},
+  {kind:"lamp",variant:0,x:523,y:98,scale:1,ink:"ochre",flip:false},
+  {kind:"flag",variant:0,x:132,y:210,scale:1,ink:"indigo",flip:false},
+  {kind:"wire",variant:1,x:477,y:210,scale:1,ink:"soot",flip:false},
+  {kind:"shutter",variant:0,x:119,y:342,scale:1,ink:"ochre",flip:false},
+  {kind:"lamp",variant:1,x:258,y:387,scale:1,ink:"ochre",flip:false},
+  {kind:"box",variant:1,x:494,y:350,scale:1,ink:"indigo",flip:false},
+  {kind:"cone",variant:0,x:55,y:503,scale:1,ink:"ochre",flip:false},
+  {kind:"wheel",variant:0,x:448,y:500,scale:1,ink:"indigo",flip:false}
+,
+  {kind:"lamp",variant:1,x:187,y:59,scale:0.85,ink:"ochre",flip:false},
+  {kind:"wire",variant:0,x:352,y:103,scale:0.85,ink:"indigo",flip:false},
+  {kind:"bell",variant:1,x:354,y:243,scale:0.85,ink:"ochre",flip:false},
+  {kind:"box",variant:0,x:348,y:482,scale:0.85,ink:"sage",flip:false},
 ]
-export default compose(4,'Night Tram Depot','wires',I,objects,[
-  ['Recolor',12,'the night moon turns sage',S],
-  ['Flip',13,'the signal flag points left'],
-  ['Count',{x:515,y:66,drawnW:22},'one insulator drops from the wire',0,68,36],
-  ['Omission',14,'the depot lamp goes missing'],
-  ['Recut',15,'the depot window gains an arch',1],
-  ['Shift',16,'the roof vent slides right',[38,0],92,54],
-  ['Recut',17,'the tram window becomes arched',1],
-  ['Addition',o('lamp',338,358,S),'a lamp hangs between the cars'],
-  ['Recolor',18,'the tram pennant turns sage',S],
-  ['Addition',o('basket',86,490,O),'a basket appears by the passenger'],
-  ['Shift',19,'the cat walks left',[-34,0],88,54],
-  ['Omission',20,'the platform lamp is gone']
-])
+const diffs=[
+  {id:"A1",band:"A",xPct:18,cx:108,cy:77,w:22,h:24,type:"count",line:"one fewer wire insulator",apply:{countField:{field:"insulator",cellIndex:2,delta:-1},drawnW:22},drawnW:22},
+  {id:"A2",band:"A",xPct:44,cx:270,cy:62,w:48,h:48,type:"omission",line:"night bird missing",apply:{removeObject:13}},
+  {id:"A3",band:"A",xPct:85,cx:523,cy:98,w:48,h:48,type:"recolor",line:"lamp ochre → sage",apply:{recolorObject:14,ink:"sage"}},
+  {id:"B1",band:"B",xPct:21,cx:132,cy:210,w:48,h:48,type:"flip",line:"depot flag reversed",apply:{flipObject:15}},
+  {id:"B2",band:"B",xPct:41,cx:253,cy:241,w:48,h:48,type:"addition",line:"extra warning bell",apply:{addObject:{kind:"bell",variant:1,x:253,y:241,scale:1,ink:"ochre",flip:false}}},
+  {id:"B3",band:"B",xPct:77,cx:477,cy:223,w:48,h:74,type:"shift",line:"wire bracket lower",apply:{shiftObject:16,dx:0,dy:26}},
+  {id:"C1",band:"C",xPct:19,cx:119,cy:342,w:48,h:48,type:"recut",line:"tram grille turns upright",apply:{recutObject:17,variant:1}},
+  {id:"C2",band:"C",xPct:42,cx:258,cy:387,w:48,h:48,type:"recolor",line:"headlamp ochre → indigo",apply:{recolorObject:18,ink:"indigo"}},
+  {id:"C3",band:"C",xPct:80,cx:494,cy:350,w:48,h:48,type:"omission",line:"route board missing",apply:{removeObject:19}},
+  {id:"D1",band:"D",xPct:11,cx:67,cy:503,w:72,h:48,type:"shift",line:"traffic cone moved right",apply:{shiftObject:20,dx:24,dy:0}},
+  {id:"D2",band:"D",xPct:34,cx:212,cy:506,w:48,h:48,type:"addition",line:"spare toolbox",apply:{addObject:{kind:"box",variant:0,x:212,y:506,scale:1,ink:"sage",flip:false}}},
+  {id:"D3",band:"D",xPct:73,cx:448,cy:500,w:48,h:48,type:"recut",line:"solid hub gains spokes",apply:{recutObject:21,variant:1}}
+]
+export default {id:4,name:"Night Tram Depot",setIndex:1,field:"wires",dominantInk:"indigo",objects,diffs}

@@ -1,78 +1,49 @@
-import { panels,ui,label } from './layout.js'
-import { drawScene } from './scene_renderer.js'
-import { paperTexture } from './paper_texture.js'
-import { drySheen,dryingLamp } from './dry_sheen.js'
-import { sealStamp } from './seal_stamp.js'
-import { blotMark } from './blot_mark.js'
-import { loupeRing } from './loupe_ring.js'
-import { BLOT } from '../config/rates.js'
+import {drawScene} from './scene_renderer.js'
+import {panels,top,box,label,circle,blue,soot,paper,brass} from './layout.js'
+import {texture} from './paper_texture.js'
+import {sheen} from './dry_sheen.js'
+import {stamp} from './seal_stamp.js'
+import {blot} from './blot_mark.js'
+import {loupeRing} from './loupe_ring.js'
 
-let cachedScene,prints
-function prepare(scene) {
-  if(scene===cachedScene) return
-  prints=['master','proof'].map(variant=>{
+const cache=new WeakMap()
+function prints(scene){
+  if(!cache.has(scene))cache.set(scene,['master','proof'].map(variant=>{
     const canvas=document.createElement('canvas')
     canvas.width=616
     canvas.height=560
-    const ctx=canvas.getContext('2d')
-    drawScene(ctx,scene,variant)
-    paperTexture(ctx,scene.id)
+    const c=canvas.getContext('2d')
+    drawScene(c,scene,variant)
+    texture(c)
     return canvas
+  }))
+  return cache.get(scene)
+}
+export function drawPanels(c,s){
+  const art=prints(s.scene),end=s.phase==='results'
+  const seals=[...s.found.values()],last=seals.at(-1)
+  const age=end?10:s.elapsed-(last?.stampTime??last?.time)
+  const shake=end?10:s.elapsed-s.blots.at(-1)?.time
+  panels.forEach((x,i)=>{
+    box(c,blue,x,40,616,20)
+    label(c,i?'SECOND PROOF · WET':'MASTER PROOF',x+308,51,14,paper,'center')
+    box(c,soot,x-1,top-1,618,562)
+    c.save()
+    c.translate(x,top)
+    c.beginPath()
+    c.rect(0,0,616,560)
+    c.clip()
+    c.translate(shake<.18?4*Math.cos(shake*90):0,age<.1?2:0)
+    c.drawImage(art[i],0,0)
+    if(i)sheen(c,s)
+    else box(c,brass,6.16*s.front-2,0,4,12)
+    for(const b of s.blots)if(b.panel===i)blot(c,b,s.elapsed-b.time)
+    for(const f of seals)stamp(c,f,end?10:s.elapsed-(f.stampTime??f.time))
+    if(s.hint.target)loupeRing(c,s.hint.target)
+    if(end){
+      c.setLineDash([3,5])
+      for(const d of s.scene.diffs)if(!s.found.has(d.id))circle(c,d.cx,d.cy,34,soot,3)
+    }
+    c.restore()
   })
-  cachedScene=scene
-}
-
-function impressions(ctx,s,index,now) {
-  for(const mark of s.blots) if(mark.panel===index) {
-    blotMark(ctx,mark,1-(now-mark.time)/BLOT.fadeSeconds)
-  }
-  for(const seal of s.seals) {
-    const age=s.shot?(s.shot===2&&seal.diff.id==='A2'?0:3):now-seal.time
-    sealStamp(ctx,seal,age)
-  }
-  if(s.loupe.active) loupeRing(ctx,s.loupe.active)
-  if(s.phase==='results'&&s.left) {
-    ctx.setLineDash([3,5])
-    ctx.strokeStyle=ui.soot
-    ctx.lineWidth=4
-    for(const d of s.scene.diffs) if(!s.found.has(d.id)) {
-      ctx.beginPath()
-      ctx.arc(d.cx,d.cy,34,0,Math.PI*2)
-      ctx.stroke()
-    }
-  }
-}
-export function drawPanels(ctx,s,now=s.elapsed) {
-  prepare(s.scene)
-  const blotAge=now-(s.blots.at(-1)?.time??-10)
-  const sealAge=now-(s.last?.time??-10)
-  for(const [index,b] of panels.entries()) {
-    ctx.save()
-    ctx.translate(b.x,b.y)
-    ctx.fillStyle=index?ui.indigo:ui.soot
-    ctx.fillRect(0,-20,b.w,20)
-    label(ctx,index?'SECOND PROOF · WET':'MASTER PROOF',b.w/2,-10,13,ui.cream,'center')
-    ctx.save()
-    ctx.beginPath()
-    ctx.rect(0,0,b.w,b.h)
-    ctx.clip()
-    if(!s.shot) {
-      if(blotAge<.22) ctx.translate(4*Math.sin(blotAge*105)*(1-blotAge/.22),0)
-      if(sealAge<.16) ctx.translate(0,2*Math.sin(Math.PI*sealAge/.16))
-    }
-    ctx.drawImage(prints[index],0,0)
-    if(index) drySheen(ctx,s.front,{time:now,rewetMarks:s.rewetMarks})
-    impressions(ctx,s,index,now)
-    ctx.restore()
-    ctx.lineWidth=2
-    ctx.strokeStyle=ui.soot
-    ctx.strokeRect(0,0,b.w,b.h)
-    dryingLamp(ctx,s.front,now,!index,s.phase==='scene')
-    ctx.restore()
-  }
-}
-
-export function drawPreview(ctx,scene) {
-  prepare(scene)
-  panels.forEach((p,i)=>ctx.drawImage(prints[i],p.x,p.y))
 }

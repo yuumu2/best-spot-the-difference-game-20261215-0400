@@ -1,13 +1,15 @@
-import { label,ui } from './layout.js'
-export function storyStrip(ctx,s) {
-  const ordered=[
-    ...s.seals.map(({diff,n})=>({diff,n})),
-    ...s.scene.diffs.filter(d=>!s.found.has(d.id)).map(diff=>({diff,n:null}))
-  ]
-  label(ctx,"THE APPRENTICE’S ERRATA",343,637,12,ui.red)
-  ordered.forEach(({diff,n},j)=>{
-    const x=343+Math.floor(j/5)*227,y=650+(j%5)*11.8
-    label(ctx,n??'–',x,y,11,n?ui.red:ui.soot,'left',15)
-    label(ctx,diff.line,x+18,y,11.5,n?ui.indigo:ui.soot,'left',204,'Arial',n?600:400)
-  })
+import {label,box,red,blue,paper,panels,top} from './layout.js'
+export function story(c,s){
+  const f=[...s.found.values()].at(-1)
+  label(c,f?.d.line??'Seal a difference on either print before the ink dries.',365,698,18,blue,'left',655,true)
+  if(!f||s.shot)return
+  const t=(s.elapsed-f.time)/1.15
+  if(t>=1)return
+  const x=Math.max(184,Math.min(1096,(panels[f.panel]+f.d.cx)*(1-t)+690*t))
+  const y=Math.max(80,(top+f.d.cy)*(1-t)+670*t-220*t*(1-t))
+  c.save()
+  c.globalAlpha=Math.min(1,(1-t)*4)
+  box(c,red,x-180,y-13,360,26)
+  label(c,'+'+f.points+(f.wet?' WET ×3':f.loupe?' LOUPE':' DRY')+' · '+f.d.line,x,y,15,paper,'center',350)
+  c.restore()
 }

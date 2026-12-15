@@ -1,50 +1,37 @@
-export function createAudio() {
-  let ctx
-  function unlock() {
-    try {
-      const Audio=globalThis.AudioContext??globalThis.webkitAudioContext
-      if(!Audio) return
-      ctx??=new Audio()
-      if(ctx.state==='suspended') ctx.resume().catch(()=>{})
-    } catch { ctx=null }
+let audio
+export function unlock(){
+  try{
+    const Context=window.AudioContext||window.webkitAudioContext
+    if(!Context)return
+    audio??=new Context()
+    if(audio.state==='suspended')audio.resume().catch(()=>{})
+  }catch{audio=null}
+}
+export function sound(key){
+  if(!audio||audio.state!=='running')return
+  function note(freq,end,duration,delay=0,noise=false){
+    const t=audio.currentTime+delay,g=audio.createGain()
+    let src
+    if(noise){
+      const buffer=audio.createBuffer(1,Math.ceil(audio.sampleRate*duration),audio.sampleRate)
+      const samples=buffer.getChannelData(0)
+      for(let i=0;i<samples.length;i++)samples[i]=(Math.random()-.5)*(key==='roll'?Math.sin(i*.002):1)
+      src=audio.createBufferSource()
+      src.buffer=buffer
+    }else{
+      src=audio.createOscillator()
+      src.frequency.setValueAtTime(freq,t)
+      src.frequency.exponentialRampToValueAtTime(end,t+duration)
+    }
+    g.gain.setValueAtTime(.001,t)
+    g.gain.linearRampToValueAtTime(noise?.09:.17,t+.006)
+    g.gain.exponentialRampToValueAtTime(.001,t+duration)
+    src.connect(g).connect(audio.destination)
+    src.start(t)
+    src.stop(t+duration)
   }
-  function tone(hz,end,duration,gain,delay=0,wave='sine') {
-    const t=ctx.currentTime+delay
-    const osc=ctx.createOscillator(),env=ctx.createGain()
-    osc.type=wave
-    osc.frequency.setValueAtTime(hz,t)
-    osc.frequency.exponentialRampToValueAtTime(end,t+duration)
-    env.gain.setValueAtTime(.0001,t)
-    env.gain.exponentialRampToValueAtTime(gain,t+.005)
-    env.gain.exponentialRampToValueAtTime(.0001,t+duration)
-    osc.connect(env).connect(ctx.destination)
-    osc.start(t)
-    osc.stop(t+duration)
-  }
-  function hiss() {
-    const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.24),ctx.sampleRate)
-    const data=buffer.getChannelData(0)
-    for(let i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*.12*(1-i/data.length)**2
-    const src=ctx.createBufferSource()
-    src.buffer=buffer
-    src.connect(ctx.destination)
-    src.start()
-  }
-  function play(sound) {
-    if(!ctx) return
-    try {
-      switch(sound) {
-        case 'thup': tone(185,43,.19,.5); break
-        case 'tick': tone(1250,670,.065,.13,0,'triangle'); break
-        case 'hiss': hiss(); break
-        case 'roll':
-          for(let n=0;n<9;n++) tone(96+n*9,60,.085,.105,n*.04,'triangle')
-          break
-        case 'chime':
-          ;[523,659,784].forEach((hz,n)=>tone(hz,hz,.42,.11,.06+n*.08))
-          break
-      }
-    } catch { /* The game remains playable if the sound device is lost. */ }
-  }
-  return {unlock,play}
+  if(key==='thup')note(196,42,.18)
+  if(key==='tick')note(1350,600,.055)
+  if(key==='hiss'||key==='roll')note(0,0,key==='roll'?.4:.24,0,true)
+  if(key==='chime')for(const [i,f] of [523,659,784].entries())note(f,f,.32,.06+i*.07)
 }

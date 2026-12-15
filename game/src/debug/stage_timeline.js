@@ -1,48 +1,40 @@
-import { Session } from '../core/session.js'
-const events=[
-  [6,'D1'],[11,'B1'],[17,'blot',200,270],[22,'A2'],
-  [27,'B2'],[33,'B3'],[38,'B4'],[44,'C1'],[49,'C2'],
-  [52,'rewet'],[55,'C3'],[58,'A3'],[60,'loupe'],[64,'D2'],
-  [70,'A4'],[74,'D3'],[81,'blot',405,451],[86,'A1'],
-  [90,'loupe'],[93,'C4']
+import {Session} from '../core/session.js'
+const events='6D1 11B1 17X 22A2 27B2 33B3 38B4 44C1 49C2 52R 55C3 58A3 60L 64D2 70A4 74D3 81X 86A1 90L 93C4'
+const checks=[
+  [61,280,1820,5,71,50,2,8,2,1,1,'D2'],
+  [23,85,1625,12,64,27,3,3,0,0,1,null],
+  [38,200,1740,9,67,42,4,6,0,1,1,null],
+  [93,498,2038,0,76,86,2,10,5,4,2,null]
 ]
-const frames=[
-  [61,280,1820,5,71,2,50],
-  [23,85,1625,12,64,3,27],
-  [38,200,1740,9,67,4,42],
-  [93,498,2038,0,76,2,86]
-]
-function checkpoint(ok,message) {
-  if(!ok&&typeof document!=='undefined') document.title='STAGE ASSERT FAILED'
-  console.assert(ok,message)
-  if(!ok) throw new Error(message)
-}
-
-export function stageTimeline(shot) {
-  const [time,...expected]=frames[shot-1]
-  const s=new Session()
-  s.start(6,1540,61,1)
-  for(const [t,action,x,y] of events) {
-    if(t>time) break
-    s.advance(t)
-    if(action==='blot') s.click(x,y)
-    else if(action==='rewet') s.rewet()
-    else if(action==='loupe') s.hint()
-    else {
-      const d=s.scene.diffs.find(d=>d.id===action)
-      s.click(d.cx,d.cy)
+export function stageTimeline(shot){
+  try{
+    const s=new Session(),[end,...expected]=checks[shot-1]
+    s.start(6,1540,61,1)
+    for(const event of events.split(' ')){
+      const [,t,id]=event.match(/^(\d+)(.+)$/)
+      if(+t>end)break
+      s.advance(+t-s.elapsed)
+      if(id==='X')s.click(198,209)
+      else if(id==='R'||id==='L')s.use(id==='R'?'rewet':'loupe')
+      else{
+        const d=s.scene.diffs.find(d=>d.id===id)
+        s.click(d.cx,d.cy)
+      }
     }
+    s.advance(end-s.elapsed)
+    const {W,D,P,X,score}=s.ledger
+    const actual=[score,s.run,s.left,s.edition,s.front,s.ink.drops,W,D,P,X,s.hint.target?.id??null]
+    const assisted=[...s.found.values()].filter(f=>f.loupe).map(f=>f.d.id)
+    if(actual.some((v,i)=>v!==expected[i])||s.elapsed!==end||
+       s.phase!==(shot===4?'results':'scene')||
+       assisted.join()!==(shot===4?'D2,C4':'')||
+       (shot===4&&s.allocation.banked!==2))
+      throw Error('Proof '+shot+' mismatch '+JSON.stringify(actual))
+    s.shot=shot
+    if(shot===2)s.found.get('A2').stampTime=end
+    return s
+  }catch(error){
+    document.title='STAGE ASSERT FAILED'
+    throw error
   }
-  s.advance(time)
-  s.shot=shot
-  const actual=[s.ledger.score,s.run,s.left,s.edition,s.ink,s.front]
-  const metrics=['score','run','left','edition','ink','front']
-  actual.forEach((v,i)=>checkpoint(v===expected[i],
-    'Proof '+shot+' '+metrics[i]+' expected '+expected[i]+', got '+v))
-  if(shot===1) checkpoint(s.loupe.active?.id==='D2'&&s.ledger.W===8&&s.ledger.D===2,
-    'Cover must target D2 with eight wet and two dry seals')
-  if(shot===4) checkpoint(s.ledger.subtotal===440&&s.ledger.W===10&&s.ledger.D===5&&
-    s.seals.filter(f=>f.hinted).map(f=>f.diff.id).join()==='D2,C4',
-    'Results ledger or hinted seals differ from the Harbor timeline')
-  return s
 }

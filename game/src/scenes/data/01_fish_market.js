@@ -1,25 +1,42 @@
-import {compose,obj as o,I,O,S} from '../compose.js'
 const objects=[
-  o('stall',140,228,I,5.5),o('stall',463,246,S,5,1),
-  o('crate',94,440,O,3.8),o('crate',313,436,I,4),o('crate',519,452,S,3.6),
-  o('child',300,246,O,2.9),o('basket',208,306,S,1.8),
-  o('fish',44,422,S,1.35),o('fish',144,417,I,1.5,1),o('fish',309,424,O,1.6),
-  o('fish',495,430,I,1.5,1),o('fish',555,462,O,1,0,true),
-  o('gull',204,99,S,1.3,1),o('cat',384,309,I,1.8,1),
-  o('moon',79,68,O,1.2),o('gull',313,64,I,1.1),o('flag',526,87,O,1.2),
-  o('lantern',116,227,O,1.2),o('fish',472,237,I,1.2,0,true),
-  o('basket',70,344,S,1.1),o('fish',277,342,S,1.15),
-  o('cat',192,495,I,1),o('basket',393,486,O,1.1)
+  {kind:"stall",variant:0,x:145,y:227,scale:3,ink:"indigo",flip:false},
+  {kind:"stall",variant:1,x:468,y:214,scale:3,ink:"sage",flip:false},
+  {kind:"crate",variant:0,x:107,y:398,scale:2,ink:"ochre",flip:false},
+  {kind:"crate",variant:1,x:310,y:405,scale:2,ink:"sage",flip:false},
+  {kind:"crate",variant:0,x:505,y:411,scale:2,ink:"indigo",flip:false},
+  {kind:"boat",variant:0,x:310,y:526,scale:2,ink:"indigo",flip:false},
+  {kind:"gull",variant:1,x:174,y:115,scale:1,ink:"soot",flip:false},
+  {kind:"fish",variant:1,x:132,y:390,scale:1,ink:"indigo",flip:false},
+  {kind:"fish",variant:0,x:333,y:403,scale:1,ink:"sage",flip:false},
+  {kind:"fish",variant:1,x:500,y:420,scale:1,ink:"ochre",flip:false},
+  {kind:"basket",variant:0,x:75,y:508,scale:1.6,ink:"sage",flip:false},
+  {kind:"jar",variant:0,x:570,y:508,scale:1,ink:"ochre",flip:false},
+  {kind:"bell",variant:0,x:302,y:207,scale:1,ink:"ochre",flip:false},
+  {kind:"net",variant:1,x:410,y:482,scale:1.5,ink:"sage",flip:false},
+  {kind:"gull",variant:0,x:78,y:66,scale:1,ink:"indigo",flip:false},
+  {kind:"moon",variant:0,x:292,y:74,scale:1,ink:"ochre",flip:false},
+  {kind:"shutter",variant:0,x:150,y:236,scale:1,ink:"indigo",flip:false},
+  {kind:"bell",variant:1,x:462,y:230,scale:1,ink:"ochre",flip:false},
+  {kind:"fish",variant:0,x:79,y:335,scale:1,ink:"indigo",flip:false},
+  {kind:"fish",variant:1,x:257,y:357,scale:1,ink:"ochre",flip:false},
+  {kind:"jar",variant:1,x:179,y:489,scale:1,ink:"indigo",flip:false},
+  {kind:"fish",variant:0,x:449,y:507,scale:1,ink:"sage",flip:false}
+,
+  {kind:"fish",variant:0,x:176,y:68,scale:0.85,ink:"sage",flip:false},
+  {kind:"basket",variant:1,x:390,y:128,scale:0.85,ink:"ochre",flip:false},
+  {kind:"gull",variant:0,x:572,y:182,scale:0.85,ink:"indigo",flip:false},
+  {kind:"jar",variant:1,x:364,y:310,scale:0.85,ink:"sage",flip:false},
 ]
-export default compose(1,'Fish Market at Dawn','scales',I,objects,[
-  ['Recolor',14,'the dawn sun turns sage',S],
-  ['Omission',15,'the high gull is gone'],
-  ['Addition',o('gull',432,72,S,1.1),'a gull joins the flock'],
-  ['Recolor',17,'the stall lantern turns indigo',I],
-  ['Recut',18,'the fish grows a spiny fin',1],
-  ['Omission',19,'the left basket is gone'],
-  ['Recolor',20,'the green catch turns ochre',O],
-  ['Addition',o('fish',517,352,O,1.2),'another fish lies above the crate'],
-  ['Shift',21,'the cat edges to the right',[36,0],90,54],
-  ['Omission',22,'the last basket is gone']
-])
+const diffs=[
+  {id:"A1",band:"A",xPct:13,cx:78,cy:66,w:48,h:48,type:"omission",line:"dawn gull missing",apply:{removeObject:14}},
+  {id:"A2",band:"A",xPct:47,cx:292,cy:74,w:48,h:48,type:"recolor",line:"sun ochre → sage",apply:{recolorObject:15,ink:"sage"}},
+  {id:"A3",band:"A",xPct:82,cx:506,cy:96,w:48,h:48,type:"addition",line:"extra pennant",apply:{addObject:{kind:"flag",variant:0,x:506,y:96,scale:1,ink:"sage",flip:false}}},
+  {id:"B1",band:"B",xPct:24,cx:150,cy:236,w:48,h:48,type:"recut",line:"stall grille turns upright",apply:{recutObject:16,variant:1}},
+  {id:"B2",band:"B",xPct:75,cx:462,cy:230,w:48,h:48,type:"omission",line:"market bell missing",apply:{removeObject:17}},
+  {id:"C1",band:"C",xPct:13,cx:79,cy:335,w:48,h:48,type:"recolor",line:"left catch indigo → ochre",apply:{recolorObject:18,ink:"ochre"}},
+  {id:"C2",band:"C",xPct:44,cx:272,cy:357,w:78,h:48,type:"shift",line:"fish slid along the crate",apply:{shiftObject:19,dx:30,dy:0}},
+  {id:"C3",band:"C",xPct:88,cx:543,cy:343,w:48,h:48,type:"addition",line:"spare creel on the counter",apply:{addObject:{kind:"basket",variant:1,x:543,y:343,scale:1,ink:"sage",flip:false}}},
+  {id:"D1",band:"D",xPct:29,cx:179,cy:489,w:48,h:48,type:"omission",line:"salt jar missing",apply:{removeObject:20}},
+  {id:"D2",band:"D",xPct:73,cx:449,cy:507,w:48,h:48,type:"recolor",line:"last fish sage → indigo",apply:{recolorObject:21,ink:"indigo"}}
+]
+export default {id:1,name:"Fish Market at Dawn",setIndex:0,field:"scales",dominantInk:"indigo",objects,diffs}

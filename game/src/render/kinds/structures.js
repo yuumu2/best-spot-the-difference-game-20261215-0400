@@ -1,63 +1,144 @@
 export const structures={
-  house({shape,block,line,hatch,c,k,i},v) {
-    block(-17,-6,34,27,c)
-    shape(v?'M-21 -6L-14 -17L12 -20L21 -5Z':'M-21 -5L-2 -21L21 -5Z')
-    hatch(-13,-7,9,4,3)
-    block(-16,-5,32,3,k,0)
-    for(const x of [-13,-3,7]) {
-      block(x,1,6,9,i,.9)
-      line('M'+(x+3)+' 2v7m-2 -4h4',c,.8)
+  festoon({K,O,I,S,C,L,P,R,E},v){
+    L(K,1.5,-24,-10,-12,-5,0,-3,12,-5,24,-10)
+    for(let j=-2;j<=2;j++){
+      const x=j*10,y=4-j*j,A=[O,I,S,O,I][j+2+v]||S
+      L(K,1,x,y-9,x,y-5)
+      if((j+v)%2)E(A,x,y,4,5)
+      else P(A,x-3,y-5,x+3,y-5,x+4,y+3,x,y+6,x-4,y+3)
+      L(C,1,x-2,y-2,x+2,y-2)
+      R(K,x-2,y+4,4,1)
+      L(O,1.5,x,y+5,x,y+8)
     }
-    block(-4,13,9,8,k,.7)
-    line('M-14 16H-7M7 14H13M10 17H15',i,.8)
   },
-  window({shape,block,line,hatch,c,k},v) {
-    if(v) shape('M-16 19V-4A16 16 0 0 1 16 -4V19Z')
-    else block(-17,-18,34,37)
-    line('M0 -16V17M-15 -2H15M-15 8H15',c,2)
-    hatch(-12,-5,3,6)
-    block(-20,17,40,4,c)
+  dockload({A,I,K,C,S,P,R,E,L,hatch},v){
+    R(S,-23,-13,25,34)
+    hatch(K,-17,-10,19,28)
+    L(C,2,-21,18,-1,-11)
+    P(A,1,-15,21,-15,24,2,21,21,1,21,-2,2)
+    E(K,11,-15,10,4)
+    E(I,11,-15,7,2)
+    for(let y of [-8,11])L(K,3,0,y,11,y+2,22,y)
+    L(C,1,6,-11,4,5,6,17)
   },
-  cowl({block,shape,line,c,k,hatch},v) {
-    block(-10,-2,20,22)
-    block(-13,-8,26,9,c)
-    line('M-7 -7V-2M0 -7V-2M7 -7V-2',k,3)
-    if(v) block(-17,-19,34,12)
-    else shape('M-18 -7Q-16 -20 0 -20Q15 -20 18 -7Z')
-    hatch(-7,16,4,11)
-  },
-  shutter({block,line,c,k},v) {
-    block(-19,-20,38,40)
-    for(let a=-14;a<16;a+=6) line(v?'M'+a+' -16v32':'M-15 '+a+'h30',c,2.6)
-    line(v?'M-18 0H18':'M0 -18V18',k,2)
-  },
-  stall({block,shape,line,c,k,hatch},v) {
-    block(-17,-8,2,27,k,.5)
-    block(15,-8,2,27,k,.5)
-    shape(v?'M-21 -7L-14 -17H15L21 -7Z':'M-21 -7L-9 -20H11L21 -7Z')
-    for(let x=-20;x<20;x+=5) shape('M'+x+' -7h5v4q-2 4 -5 0Z',x%10?undefined:c,.8)
-    block(-19,9,38,11)
-    hatch(-16,18,11,6)
-  },
-  crate({block,line,hatch,c,k},v) {
-    block(-20,-12,40,26)
-    for(let y=-8;y<=10;y+=6) line('M-17 '+y+'h34',c,1)
-    line(v?'M-18 12L18 -10':'M-18 -10L18 12',k,2)
-    hatch(-17,12,10,3)
-  },
-  desk({block,line,hatch,k,c},v) {
-    for(const x of [-17,13]) block(x,1,v?5:3,18,k,.6)
-    block(-21,-4,42,6)
-    block(-15,2,30,6)
-    line('M-12 4H12',c,.9)
-    hatch(-18,0,11,3)
-  },
-  cabinet({block,line,oval,c,k},v) {
-    block(-19,-21,38,42)
-    for(let y=-19;y<19;y+=v?8:10) for(const x of [-17,1]) {
-      block(x,y,16,v?6:8,c,.8)
-      block(x+3,y+1,10,3,k,0)
-      oval(x+8,y+2.5,1,1,c,0)
+  fishline({I,K,C,S,O,L,P,E},v){
+    L(K,2,-23,-20,0,-14,23,-19)
+    for(let j=-1;j<=1;j++){
+      const x=j*15,y=j?1:6
+      L(K,1,x,-17,x,y)
+      P(j?I:S,x,y-9,x-5,y-14,x+5,y-14)
+      E(j?S:O,x,y,6,12)
+      E(K,x+2,y+7,1)
+      L(C,1,x-2,y-7,x-3,y+3)
     }
+  },
+  skiff({A,K,O,C,L,P},v){
+    P(A,-24,-1,23,-5,14,9,-16,9)
+    L(C,2,-18,2,18,0)
+    L(K,2,-6,0,-6,-23)
+    P(O,-4,-20,14,-6,-4,-5)
+    L(A,2,-19,14,2,12,19,13)
+  },
+  booth({A,K,C,I,S,P,R,L},v){
+    for(let x of [-18,16])R(K,x,-10,2,29)
+    R(S,-21,9,42,11)
+    for(let x=-20;x<20;x+=5)L(C,.8,x,10,x,19)
+    for(let j=0;j<8;j++){
+      const x=j*6-24
+      P(j%2?A:C,x*.75,-20,(x+6)*.75,-20,x+6,-6,x+3,-3,x,-6)
+    }
+    L(I,2,-22,7,22,7)
+  },
+  porter({A,K,C,O,S,L,P,E,R},v){
+    R(K,-9,8,6,15)
+    R(K,3,8,6,15)
+    P(A,-14,13,-10,-6,8,-6,17,13)
+    E(C,0,-12,8)
+    P(O,-14,-12,1,-22,15,-12)
+    E(K,-4,-10,1)
+    L(C,2,-5,-5,7,12)
+    L(K,3,-19,-3,21,3)
+    R(S,-22,1,10,11)
+  },
+  tackle({A,K,C,I,E,L,P},v){
+    E(K,10,-4,10,13)
+    E(C,10,-4,8,11)
+    P(I,-2,-4,22,-4,18,17,2,17)
+    L(C,2,1,0,20,0)
+    for(let r=12;r>2;r-=3)E(r%2?A:K,-10,8,r,r*.74)
+    L(A,2,-8,7,-2,15,11,19,20,16)
+  },
+  stall({A,B,C,K,I,O,S,P,L,E,R,hatch},v){
+    R(K,-20,-7,2,26)
+    R(K,18,-7,2,26)
+    R(A,-22,12,44,7)
+    P(A,-24,-6,-17,-17,17,-17,24,-6)
+    for(let i=-20;i<=20;i+=8){
+      P(C,i-3,-6,i*.75-2,-16,i*.75+2,-16,i+3,-6)
+      if(!v)E(A,i,-5,4,3)
+    }
+  },
+  loft({A,B,C,K,I,O,S,P,L,E,R,hatch},v){
+    R(A,-20,-10,40,30)
+    P(v?K:B,-24,-9,v?-9:0,-22,24,-9)
+    for(let i=-13;i<=13;i+=13){
+      R(C,i-4,-5,8,14)
+      R(K,i-3,-4,6,10)
+    }
+    L(C,1,-18,14,19,14)
+  },
+  roof({A,B,C,K,I,O,S,P,L,E,R,hatch},v){
+    P(A,-24,8,-14,-8,v?9:16,-8,24,8)
+    for(let i=-18;i<22;i+=4)L(C,.8,i,6,i*.7,-6)
+    L(K,2,-24,9,24,9)
+  },
+  table({A,B,C,K,I,O,S,P,L,E,R,hatch},v){
+    R(A,-23,-5,46,v?7:4)
+    for(let i of [-18,18])R(K,i,-1,3,20)
+    L(C,.8,-21,-3,19,-3)
+  },
+  mast({A,B,C,K,I,O,S,P,L,E,R,hatch},v){
+    P(A,-2,23,-1,-23,1,-23,v?4:2,23)
+    L(K,1,-15,-9,15,-9)
+    L(K,.8,0,-21,-16,17)
+  },
+  sail({A,B,C,K,I,O,S,P,L,E,R,hatch},v){
+    P(A,-20,19,v?14:-10,-23,21,14)
+    L(C,1,-16,15,15,11)
+    for(let j=0;j<4;j++)L(C,.7,-9+j*2,-12+j*6,-15+j,11)
+  },
+  shutter({A,B,C,K,I,O,S,P,L,E,R,hatch},v){
+    R(A,-19,-21,38,42)
+    for(let j=-14;j<17;j+=7){
+      if(v)L(C,3,j,-17,j,17)
+      else L(C,3,-15,j,15,j)
+    }
+  },
+  cowl({A,B,C,K,I,O,S,P,L,E,R,hatch},v){
+    R(K,-9,-1,18,23)
+    if(v)R(A,-18,-20,36,24)
+    else E(A,0,-7,18,14)
+    L(C,3,-12,-3,12,-3)
+  },
+  tram({A,B,C,K,I,O,S,P,L,E,R,hatch},v){
+    R(A,-22,-14,44,31)
+    R(K,-23,-16,46,v?6:3)
+    for(let i=-18;i<=12;i+=10)R(C,i,-9,7,11)
+    L(C,2,-21,6,21,6)
+    R(K,-22,15,44,3)
+  },
+  wire({A,B,C,K,I,O,S,P,L,E,R,hatch},v){
+    L(A,4,-20,-13,0,16,21,v?2:-12)
+    R(A,-5,-21,10,22)
+    for(let y=-18;y<0;y+=5)L(C,1,-4,y,4,y)
+  },
+  press({A,B,C,K,I,O,S,P,L,E,R,hatch},v){
+    for(let x of [-20,16])R(A,x,-18,5,38)
+    R(A,-22,-19,44,6)
+    R(K,-22,13,44,6)
+    R(A,-4,-14,8,19)
+    R(K,-14,3,28,5)
+    L(B,3,-14,v?-10:-4,14,-9)
+    hatch(C,-2,-13,7,14,3)
   }
 }

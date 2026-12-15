@@ -12,32 +12,23 @@ The apprentice's proof is still wet: a visible dry-front sweeps left-to-right ac
 
 ## How to play
 
-Compare the master on the left with the wet proof on the right. Click a difference on either print to stamp both. A glossy seal earned 30 points. A cracked seal earned 10. A missed click costs 5 points and moves the drying line forward by 4 percentage points.
+Click a difference on either print to seal it on both. Wet finds earn 30 points and dry finds earn 10. A wrong click costs 5 points and advances the dry-front by 4 percentage points. At 100% dry, the print is fixed and the errata reveal what you missed.
 
-The four rows of pips track horizontal bands A–D, from top to bottom. Finish a band to earn 25 points and one ink drop. You start each scene with two drops plus any you banked, and can hold five.
+Spend one ink drop on **LOUPE** to circle a difference on both prints. That find earns the dry rate. Spend one on **RE-WET** to push the front back 15 percentage points.
 
-- **Loupe** spends one drop to circle the nearest remaining change ahead of the line, or the nearest behind it if none remain ahead. That find earns 10 points.
-- **Re-wet** spends one drop to move the line back by 15 percentage points.
+Seal every difference in a horizontal band to pull it for 25 points and one ink drop, up to five drops. Clear the print early for two points per wet percentage point remaining. Bank up to two leftover drops for the next scene or cash them for 15 points each. The final scene cashes every drop.
 
-Clear the print before it dries to earn two points per percentage point still wet. At results, click **Bank** to choose how many drops to carry forward, up to two. Each remaining drop earns 15 points.
-
-**FIND 10 · WET ×3 (=30) · PULL +25 · BLOT −5 · WET-LEFT ×2 · INK CASH +15**
+**FIND 10 · WET ×3 · PULL +25 · BLOT −5 · WET-LEFT ×2 · INK CASH +15**
 
 ## Run locally
 
-Run `node serve.ts` from the repository root and open [http://localhost:8080](http://localhost:8080). No dependency installation is needed. Use a recent Node.js release with native TypeScript support.
+Run `node serve.ts` from the repository root and open [http://localhost:8080](http://localhost:8080). Append `?shot=1` through `?shot=4` to view the four staged Harbor proofs.
 
-Run `node tools/census_check.js` to verify the scene counts, geometry, and Harbor placements. To build the submission locally, run `MAKEFUN_OUTPUT_DIR=/tmp/spotdiff_out node main.ts`.
+## Files
 
-## File structure
-
-| Path | Contents |
-| --- | --- |
-| `game/index.html`, `game/styles.css`, `game/src/main.js` | Canvas host, page styling, and game loop |
-| `game/src/config/`, `game/src/core/` | Set rules, session, scoring, ink, and hints |
-| `game/src/scenes/`, `game/src/render/` | Nine scene definitions, carved illustration, seals, and score displays |
-| `game/src/input/`, `game/src/audio/`, `game/src/util/` | Pointer mapping, synthesized effects, seeded randomness, and easing |
-| `game/src/debug/stage_timeline.js`, `shots.json` | Frozen Harbor replays and capture names for `?shot=1` through `?shot=4` |
-| `screenshots/` | Image files included in the dossier, with the cover first in filename order |
-| `tools/census_check.js` | Independent checks against the locked census |
-| `serve.ts`, `main.ts`, `vendor/makefun-game.ts` | Local server, submission builder, and make.fun dossier library |
+- `game/index.html` and `game/src/main.js` start the canvas game.
+- `game/src/scenes/` holds the nine prints and their differences. `game/src/render/` draws the artwork and controls.
+- `game/src/core/` manages the clock, ink, scoring and scene progression. `config/` and `util/` supply shared settings and helpers.
+- `game/src/input/`, `audio/` and `debug/` handle clicks, generated sound and staged replays.
+- `shots.json` maps proof URLs to the images in `screenshots/`.
+- `node tools/census_check.js` checks the scene data. `node main.ts` packages the game and screenshots and builds the dossier in `MAKEFUN_OUTPUT_DIR` (default `/output`).

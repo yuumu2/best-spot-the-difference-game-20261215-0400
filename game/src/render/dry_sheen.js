@@ -1,66 +1,39 @@
-import { ui } from './layout.js'
-import { FRONT } from '../config/rates.js'
-import { clamp,easeOut } from '../util/easing.js'
-
-export function drySheen(ctx,front,opts={}) {
-  const x=616*front/100
-  const time=opts.time??0
-  ctx.save()
-  ctx.beginPath()
-  ctx.rect(x,0,616-x,560)
-  ctx.clip()
-  const shine=ctx.createLinearGradient(0,0,616,145)
-  for(let i=0;i<=8;i++) {
-    const pos=i/9
-    shine.addColorStop(pos,'rgba(255,255,255,0)')
-    shine.addColorStop(pos+.019,'rgba(255,255,255,.15)')
-    shine.addColorStop(pos+.029,'rgba(255,255,255,.035)')
-    shine.addColorStop(pos+.036,'rgba(255,255,255,.12)')
-    shine.addColorStop(pos+.092,'rgba(255,255,255,0)')
+import {box,circle,brass,soot,paper} from './layout.js'
+import {clamp} from '../util/easing.js'
+export function sheen(c,s){
+  const x=616*s.front/100,age=s.elapsed-s.lastRewet
+  c.save()
+  c.beginPath()
+  c.rect(x,0,616-x,560)
+  c.clip()
+  c.globalAlpha=s.rewetMarks?.09:.14
+  c.fillStyle='#fff'
+  for(let i=-150;i<800;i+=84){
+    const w=s.front>=85?4:23
+    c.beginPath()
+    c.moveTo(i,0)
+    c.lineTo(i+w,0)
+    c.lineTo(i+w-117,560)
+    c.lineTo(i-117,560)
+    c.fill()
   }
-  ctx.globalAlpha=clamp((100-front)/FRONT.warning)
-  ctx.fillStyle=shine
-  ctx.fillRect(x,0,616-x,560)
-  ctx.restore()
-  for(const mark of opts.rewetMarks??[]) {
-    const t=clamp((time-mark.time)/.4)
-    const end=mark.from*6.16
-    const left=Math.max(0,end-6.16*FRONT.rewet*easeOut(t))
-    ctx.fillStyle='rgba(38,34,30,.055)'
-    for(let u=left;u<end;u+=11) ctx.fillRect(u,0,4,560)
-    if(t<1) {
-      ctx.fillStyle=ui.soot
-      ctx.fillRect(left,0,8,560)
-    }
+  if(s.rewetMarks){
+    c.globalAlpha=.055
+    for(let i=0;i<616;i+=32)box(c,'#fff',i,0,5,560)
+    if(age<.4&&s.phase==='scene')box(c,soot,616*(1-age/.4),0,24,560)
   }
-  const glow=ctx.createLinearGradient(x-7,0,x+7,0)
-  glow.addColorStop(0,'#fff9e900')
-  glow.addColorStop(.5,'#fff9e9bb')
-  glow.addColorStop(1,'#fff9e900')
-  ctx.fillStyle=glow
-  ctx.fillRect(x-7,0,14,560)
-  ctx.fillStyle=ui.ochre
-  ctx.fillRect(x-1,0,2,560)
-}
-
-export function dryingLamp(ctx,front,time,mirror=false,active=true) {
-  ctx.save()
-  const margin=mirror?8:16
-  ctx.translate(clamp(6.16*front,margin,616-margin),mirror?6:12)
-  ctx.lineJoin='round'
-  ctx.strokeStyle=ui.soot
-  ctx.lineWidth=2
-  ctx.fillStyle=ui.gold
-  const shape=new Path2D(mirror?'M-6 -4H6L0 7Z':'M-5 -9H5L7 1L13 7H-13L-7 1Z')
-  if(!mirror) {
-    ctx.beginPath()
-    ctx.arc(0,7,6,0,Math.PI*2)
-    ctx.fillStyle=active&&front>=100-FRONT.warning&&Math.sin(time*20)<0?ui.ochre:ui.light
-    ctx.fill()
-    ctx.stroke()
-    ctx.fillStyle=ui.gold
-  }
-  ctx.fill(shape)
-  ctx.stroke(shape)
-  ctx.restore()
+  c.restore()
+  c.save()
+  c.globalAlpha=.14
+  box(c,soot,x-4,0,8,560)
+  c.globalAlpha=.85
+  box(c,brass,x-1,0,2,560)
+  c.restore()
+  const u=clamp(x,13,603)
+  circle(c,u,10,6,soot,2)
+  box(c,soot,u-10,10,20,21)
+  box(c,brass,u-8,12,16,17)
+  const flicker=s.phase==='scene'&&s.front>=85?Math.sin(s.elapsed*23):0
+  circle(c,u,20,5+flicker,paper)
+  box(c,soot,u-12,30,24,3)
 }
